@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PR Risk Analyzer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚠️ PR Risk Analyzer</h1>
+            <p>Powered by IBM Bob — know what breaks before it breaks</p>
+        </div>
+
+        <div class="form-section">
+            <div class="input-group">
+                <label>GitHub Repository URL</label>
+                <input 
+                    type="text" 
+                    id="repoUrl" 
+                    placeholder="https://github.com/username/repository"
+                />
+            </div>
+
+            <div class="input-group">
+                <label>Pull Request Description</label>
+                <textarea 
+                    id="prDescription" 
+                    placeholder="Describe what this PR changes... e.g. Modified the user authentication logic to support OAuth"
+                    rows="5"
+                ></textarea>
+            </div>
+
+            <button id="analyzeBtn" onclick="analyze()">
+                Analyze Risk
+            </button>
+        </div>
+
+        <div class="results-section" id="results" style="display:none;">
+            <h2>🔍 Risk Report</h2>
+            <div id="output"></div>
+        </div>
+    </div>
+
+    <script>
+        async function analyze() {
+            const repoUrl = document.getElementById('repoUrl').value;
+            const prDescription = document.getElementById('prDescription').value;
+            const btn = document.getElementById('analyzeBtn');
+            const results = document.getElementById('results');
+            const output = document.getElementById('output');
+
+            if (!repoUrl || !prDescription) {
+                alert('Please fill in both fields!');
+                return;
+            }
+
+            btn.textContent = 'Analyzing...';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ repoUrl, prDescription })
+                });
+
+                const data = await response.json();
+
+                results.style.display = 'block';
+                output.innerHTML = `
+                    <div class="risk-card">
+                        <p><strong>Repo:</strong> ${data.repoUrl}</p>
+                        <p><strong>Analysis:</strong> ${data.risk}</p>
+                    </div>
+                `;
+            } catch (error) {
+                output.innerHTML = '<p class="error">Something went wrong. Please try again.</p>';
+            }
+
+            btn.textContent = 'Analyze Risk';
+            btn.disabled = false;
+        }
+    </script>
+</body>
+</html>
